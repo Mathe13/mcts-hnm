@@ -15,6 +15,7 @@
 \usepackage{amssymb}
 \usepackage{subcaption}
 \usepackage{cite}
+\rhead{\small\textit{Working manuscript}}
 
 \title{MCTS-HNM: Monte Carlo Tree Search for Hierarchical Hard Negative Mining in Class-Imbalanced Learning}
 
@@ -30,24 +31,30 @@
 
 \begin{abstract}
 We evaluate hierarchical Monte Carlo Tree Search (MCTS) for hard negative
-mining using CIFAR-100 frozen ResNet-18 embeddings, comparing Uniform,
-Online Hard Example Mining, Strict MCTS, and several Enhanced variants.
-Across five paired seeds, Strict MCTS is competitive in binary one-vs-rest
-classification, whereas the complete Enhanced variant does not improve
-AUPRC over Strict. At 2\% positive retention, the estimated normalization
+mining on CIFAR-100 in two regimes: frozen ResNet-18 embeddings (Tier 1)
+and end-to-end fine-tuning of an ImageNet-pretrained ResNet-18 (Tier 2).
+Tier 1 compares Uniform, Online Hard Example Mining, Strict MCTS, and
+Enhanced variants across five paired seeds per setting. Strict MCTS is
+competitive in its binary one-vs-rest experiments, whereas the complete
+Enhanced variant does not improve AUPRC over Strict. At 2\% positive
+retention, the estimated normalization
 main effect on AUPRC is $-0.0504$ (exploratory 95\% CI $[-0.0805, -0.0203]$). In 100-class classification, a coverage-balanced
 sampling variant improves substantially on the original Enhanced policy
 but remains below Uniform sampling (53.06\% versus 63.85\% mean Top-1
 accuracy, compared with 33.43\% for Enhanced). Mechanism and batch-composition
 ablations show that the tested normalization and sampling choices do not
-consistently improve performance. When the ResNet-18 backbone is fine-tuned
-on three target classes with nine positive images each, Strict MCTS ends
+consistently improve performance. Tier 2 compares the four principal
+samplers with fine-tuning on three target classes, nine positive training
+images per class, and five paired seeds per setting. Strict MCTS ends
 training with higher test AUPRC than Uniform, OHEM, and Enhanced (pooled
-Holm-adjusted Wilcoxon $p \le 0.035$), but the differences vanish when each
-run is stopped at its validation-selected checkpoint. Its advantage is
-therefore robustness to late-training degradation rather than a better
-peak model. The findings are limited to the evaluated settings and do not
-establish general superiority.
+nominal Holm-adjusted Wilcoxon $p \le 0.035$ under the pooling assumptions).
+These pooled tests do not account for dependence among outcomes sharing
+a class or seed. Classwise exact signed-rank tests with five seeds do not
+reject at 0.05. Validation-selected checkpoint comparisons provide no
+clear AUPRC advantage; this does not establish equivalence. A frozen-backbone
+comparison on \textit{apple} also changes augmentation and validation frequency,
+so it does not isolate the effect of representation learning. The results
+describe the evaluated settings and do not establish general superiority.
 
 \end{abstract}
 
@@ -62,7 +69,7 @@ Online Hard Example Mining (OHEM)~\cite{shrivastava2016training} ranks candidate
 
 Qu et al.~\cite{qu2025gianthunter} introduced \textit{GiantHunter}, which uses Monte Carlo Tree Search (MCTS) to select negative viral genomes from a biological taxonomy. This motivates testing hierarchical negative mining in a visual domain. Two design choices warrant evaluation: the scale of the action-value estimates used in the Upper Confidence Bound (UCB1) rule~\cite{auer2002finite}, and the proportion of a batch drawn from a selected class. Value normalization and mixing mined examples with uniform samples are intended to control the value scale and batch composition, respectively. Their effect on classification performance must be measured.
 
-We present \textbf{MCTS-HNM}, a framework for evaluating these choices on CIFAR-100 frozen embeddings. Negative selection is treated as a bandit problem over a hierarchy $\mathcal{T}$ whose leaves represent fine classes. We examine the following components:
+We present \textbf{MCTS-HNM}, a framework for evaluating these choices on CIFAR-100 with frozen embeddings and a fine-tuned backbone. Negative selection is treated as a bandit problem over a hierarchy $\mathcal{T}$ whose leaves represent fine classes. We examine the following components:
 \begin{enumerate}
     \item \textbf{Min-Max $Q$-Value Normalization}: Sibling-level normalization maps action values into $[0, 1]$ before UCB selection. We test whether this rescaling improves on raw values.
     \item \textbf{Dual-Stream Hybrid Batching}: A fraction $\beta$ of the negative batch is sampled uniformly, and the remaining examples come from an MCTS-selected leaf.
@@ -70,7 +77,7 @@ We present \textbf{MCTS-HNM}, a framework for evaluating these choices on CIFAR-
     \item \textbf{Dynamic Leaf Sub-Clustering}: An optional entropy-based expansion partitions a class leaf into groups of instances. Its end-to-end implementation is examined separately from the principal benchmarks.
 \end{enumerate}
 
-We state three hypotheses before the experiments:
+We organize the analysis around three questions. The supplied records do not establish that these hypotheses were specified before observing the outcomes:
 \begin{itemize}
     \item \textbf{H1 (hierarchical mining).} Under severe positive scarcity, Strict MCTS negative selection yields higher minority-class AUPRC and F1 than Uniform sampling and OHEM.
     \item \textbf{H2 (enhancements).} $Q$-normalization and Dual-Stream batching (the Enhanced policy) improve on Strict MCTS.
@@ -84,7 +91,7 @@ Experiments on CIFAR-100~\cite{krizhevsky2009learning} across five seeds evaluat
 
 \textbf{Hard Negative Mining in Deep Learning.} Loss-based mining selects difficult examples for training~\cite{shrivastava2016training,he2016deep}. Focal loss and class-balanced loss address the contribution of examples or classes through weighting~\cite{lin2017focal,cui2019class}. MCTS-HNM instead maintains running estimates of class-level difficulty to guide sampling across training steps. Whether those estimates improve classification is the empirical question studied here.
 
-\textbf{Monte Carlo Tree Search in Machine Learning.} MCTS has been used in games~\cite{silver2016mastering} and is related to sequential decision-making and planning~\cite{sutton2018reinforcement}. GiantHunter~\cite{qu2025gianthunter} applies it to negative selection in metagenomic classification. We adapt hierarchical sampling to visual classification and compare raw and normalized $Q$-values, as well as batches with different proportions of mined examples.
+\textbf{Monte Carlo Tree Search in Machine Learning.} MCTS has been used in games~\cite{silver2016mastering} and is related to sequential decision-making and planning~\cite{sutton2018reinforcement}. GiantHunter~\cite{qu2025gianthunter} applies it to negative selection in metagenomic classification. Its published ablation trains both policies for 60,000 steps with a fixed random seed and evaluates on validation data: F1 is 0.933 with MCTS and 0.915 with random sampling (Table~2), a difference of 1.8 percentage points. That table does not report between-seed dispersion. Its inference-time comparison (Section~3.4) is separate from this sampler ablation. Neither result supplies an expected effect size or training-speed gain for CIFAR-100. We evaluate the transferred sampling rules, not the genomic classifier.
 
 \textbf{Hierarchical and Curriculum Learning.} Curriculum learning studies how the order and selection of training examples affect learning~\cite{bengio2009curriculum}. Our comparison of semantic and Ward clustering trees~\cite{ward1963hierarchical} examines the hierarchy used to select examples. The classifier still predicts fine-class labels; the tree controls sampling.
 
@@ -102,7 +109,7 @@ Let $\mathcal{T} = (\mathcal{V}, \mathcal{E})$ denote a rooted directed tree rep
 
 \subsection{The Four MCTS-HNM Operations}
 
-Each training iteration uses tree selection, optional expansion, a model step, and a value update (Figure~\ref{fig:method}):
+The selection, negative-loss reward, momentum update, and instance-weighted ancestor update follow GiantHunter's Equations~(1)--(4)~\cite{qu2025gianthunter}. Our Min-Max rescaling, Dual-Stream batches, and entropy-based subdivision are additional choices. Each training iteration uses tree selection, optional expansion, a model step, and a value update (Figure~\ref{fig:method}):
 
 \begin{figure*}[t]
   \centering
@@ -113,21 +120,21 @@ Each training iteration uses tree selection, optional expansion, a model step, a
 
 \textbf{1. Selection.} Starting from the root $s_0$, the agent traverses the tree by selecting the child node $i \in \text{Children}(s)$ that maximizes the Upper Confidence Bound:
 \begin{equation}
-    U_i = \bar{Q}_i^{\text{norm}} + c \cdot \sqrt{\frac{\ln N_s}{n_i + \epsilon}},
+    U_i = \widetilde{Q}_i + c \cdot \sqrt{\frac{\ln\max(N_s,1)}{n_i + \epsilon}},
     \label{eq:ucb1}
 \end{equation}
-where $N_s$ is the visit count of parent $s$, $n_i$ is the visit count of child $i$, and $c > 0$ controls exploration. Sibling Min-Max normalization computes:
+where $N_s$ is the visit count of parent $s$, $n_i$ is the visit count of child $i$, and $c > 0$ controls exploration. Strict MCTS uses $\widetilde{Q}_i=Q_i$; normalized variants use $\widetilde{Q}_i=\bar{Q}_i^{\text{norm}}$. The implementation uses $\epsilon=10^{-5}$ and clips the parent visit count at one to define the score before the first visit. Sibling Min-Max normalization computes:
 \begin{equation}
     \bar{Q}_i^{\text{norm}} = \frac{Q_i - \min_{j \in \text{Siblings}(i)} Q_j}{\max_{j \in \text{Siblings}(i)} Q_j - \min_{j \in \text{Siblings}(i)} Q_j + \epsilon}.
     \label{eq:qnorm}
 \end{equation}
 If all siblings have equal $Q$-values, $\bar{Q}_i^{\text{norm}}$ is set to $0$, so equal values contribute no exploitation preference.
 
-\textbf{2. Expansion.} Once a leaf node $l$ is reached, the model checks whether $n_l \ge N_{\text{split}}$. If dynamic leaf expansion is active, the leaf is partitioned into $K_{\text{sub}}$ child leaves sorted by prediction entropy $H(p) = -\sum_k p_k \ln(p_k + \epsilon)$, refining mining to the most ambiguous instances of that class.
+\textbf{2. Expansion.} The optional implementation checks whether an unexpanded class leaf $l$ has $n_l \ge N_{\text{split}}$ visits and at least $K_{\text{sub}}$ instances. If enabled, it partitions that leaf into $K_{\text{sub}}$ entropy-quantile groups using $H(p) = -\sum_k p_k \ln(p_k + \epsilon)$. This option is not exercised by the principal Tier-1 benchmarks or the 80-run Tier-2 comparison; its short implementation check does not establish a performance benefit.
 
 \textbf{3. Simulation (Model Step).} The batch sampler draws negative instances from leaf $l$. Under Dual-Stream batching ($\beta \in [0, 1]$), mini-batch $\mathcal{B}_{\text{neg}}$ combines $\lfloor (1 - \beta) B_{\text{neg}} \rfloor$ instances from leaf $l$ and $\lceil \beta B_{\text{neg}} \rceil$ instances sampled uniformly at random across all negative classes. The scalar reward is the mean loss on the MCTS-selected negative sub-batch: $r = \mathcal{L}(\mathcal{B})$. Here $\mathcal{B}$ denotes that sub-batch for reward computation. The optimizer uses the full training batch, including positives and uniform negatives in Scenario 1.
 
-\textbf{4. Momentum Backpropagation.} Leaf value $Q_l$ is updated using momentum ($\alpha = 0.3$):
+\textbf{4. Momentum Backpropagation.} As in GiantHunter~\cite{qu2025gianthunter}, leaf value $Q_l$ is updated using momentum ($\alpha = 0.3$):
 \begin{equation}
     Q_l^{(t)} = \alpha r + (1 - \alpha) Q_l^{(t-1)}.
     \label{eq:momentum}
@@ -144,7 +151,7 @@ Each ancestor $p$ on the path from $l$ to the root aggregates child values weigh
 \textbf{Dataset and Environments.} We use CIFAR-100~\cite{krizhevsky2009learning}, with 50,000 training images and 10,000 test images across 100 fine classes and 20 superclasses. Preprocessing reserves 5,000 of the training images for stratified validation, leaving 45,000 for training. The workflow has two execution tiers:
 \begin{itemize}
     \item \textbf{Tier 1}: Feature extraction using a frozen, ImageNet-pretrained ResNet-18~\cite{he2016deep} backbone ($512$-dim embeddings) with a 2-layer MLP head ($512 \rightarrow 128 \rightarrow K$) trained via Adam ($\eta = 10^{-3}$) for 1,000 steps in the principal binary benchmark (2,000 in the multi-class benchmark).
-    \item \textbf{Tier 2}: Fine-tuning of the same ImageNet-pretrained ResNet-18 that Tier 1 keeps frozen, with the same MLP head, the same 45,000/5,000 split, the same positive subsampling, the same 16+48 batch composition, and the same evaluation protocol. Training images are randomly cropped (4-pixel padding) and flipped, upsampled to $224 \times 224$, and normalized with ImageNet statistics. Adam uses learning rates $10^{-5}$ for the backbone and $10^{-3}$ for the head, without weight decay, for 1,000 steps, with validation every 50 steps and bf16 mixed precision on one NVIDIA A100. The backbone learning rate was set from a two-seed pilot on \textit{apple} (seeds 42--43, reused in the campaign): with $10^{-4}$, validation AUPRC peaked within the first 50--150 steps and then fluctuated, whereas $10^{-5}$ gave stable curves. A frozen-backbone control on \textit{apple} (five seeds, one NVIDIA L4) runs through the same GPU pipeline with only the head trained, without augmentation and with validation every 25 steps. Earlier quarter-width, 100-step end-to-end runs and a 30-step leaf-expansion check are implementation tests only and are not reported as results.
+    \item \textbf{Tier 2}: Fine-tuning of an ImageNet-pretrained ResNet-18 with the same MLP architecture, 45,000/5,000 split construction, positive subsampling, and 16+48 batch composition used in Tier 1. Training images are randomly cropped (4-pixel padding) and flipped, upsampled to $224 \times 224$, and normalized with ImageNet statistics. The saved runs use Adam learning rates $10^{-5}$ for the backbone and $10^{-3}$ for the head, without weight decay, for 1,000 steps, with validation every 50 steps and bf16 mixed precision on one NVIDIA A100. Notebook 06 defines two-seed pilot presets, but their per-run results are not included in the committed Tier-2 records; the reported pilot learning-curve comparison cannot be independently checked from those files. A frozen-backbone comparison on \textit{apple} (five seeds, one NVIDIA L4) runs through the same GPU pipeline with only the head trained, without augmentation and with validation every 25 steps. It changes augmentation and checkpoint-selection opportunities as well as backbone training. Earlier quarter-width, 100-step end-to-end runs and a 30-step leaf-expansion check are implementation tests only and are not reported as results.
 \end{itemize}
 
 \textbf{Evaluation Scenarios.}
@@ -156,6 +163,8 @@ Each ancestor $p$ on the path from $l$ to the root aggregates child values weigh
 \textbf{Batch composition and evaluation.} The binary benchmark uses 16 positive and 48 negative examples per optimizer step for each sampler. Strict MCTS draws all negative examples from the selected leaf; Enhanced draws 24 from that leaf and 24 uniformly. The multiclass grouped control draws 32 examples from a uniformly selected focal class and 32 uniformly from the full pool. Enhanced uses the same focal proportion with MCTS selection; Coverage-Balanced MCTS reduces it to 16 focal and 48 uniform examples. Binary decision thresholds are calibrated on validation data. The principal tables use the final checkpoint. The alternative checkpoint is selected by the highest validation AUPRC, with its threshold also calibrated on validation data. Binary validation is evaluated every 25 optimizer steps in the principal benchmark and every 50 steps in the sensitivity sweep; multiclass evaluation occurs every 20 steps. Test scores are computed after training and checkpoint selection.
 
 \textbf{Baselines and inference.} We compare Enhanced MCTS-HNM against Uniform Random Sampling, Online Hard Example Mining (OHEM)~\cite{shrivastava2016training}, and a Strict GiantHunter-style baseline (unnormalized $Q$, $100\%$ MCTS negative batch) across five paired seeds (42--46) per positive-retention setting. Strict MCTS denotes our visual-domain implementation of the GiantHunter-style policy, rather than a reproduction of its genomic model. Point estimates and raw paired $t$-test $p$-values in the primary tables are exploratory. The separate paired-effects table reports paired mean differences, Student-$t$ 95\% confidence intervals, and Holm-adjusted $p$-values across the nine binary F1 and three multiclass Top-1 comparisons. These 12 contrasts form one correction family; hierarchy and mechanism analyses are reported separately as exploratory. With five seeds, intervals may be wide; non-significance does not demonstrate equivalence.
+
+Tier-2 classwise comparisons pair seeds within each target and report mean differences, sample SDs, unadjusted paired-$t$ intervals, and exact two-sided Wilcoxon tests. The pooled analysis treats 15 class--seed pairs as observations and corrects three sampler contrasts separately within each metric and checkpoint protocol. It does not correct across all four metric--protocol combinations. Outcomes share a data split, and the same seeds recur across classes; the records do not establish independent, exchangeable pooled differences. Pooled $p$-values are therefore nominal exploratory summaries, not confirmatory evidence of a population-level sampler advantage. All seed-based dispersion is conditional on the fixed split; no repeated-split uncertainty or class-population uncertainty is measured.
 
 \section{Results}
 \label{sec:results}
@@ -187,16 +196,19 @@ Results for all four multiclass policies appear in Table~\ref{tab:scenario2_mult
 
 \subsection{Tier 2: Fine-Tuned Backbone}
 \label{sec:tier2}
-Table~\ref{tab:tier2_finetune} reports the fine-tuning campaign at 2\% positive retention for \textit{apple}, \textit{beaver}, and \textit{rocket}, with five paired seeds per class (60 runs). Difficulty differs strongly between classes: mean final AUPRC ranges from 0.67--0.72 for \textit{apple} to 0.08--0.11 for \textit{beaver}, against a chance level of 0.01 at 1\% test prevalence. At the final step, Strict MCTS has the highest mean AUPRC for \textit{apple} and \textit{beaver} and the highest mean F1 for all three classes; for \textit{rocket}, Enhanced has a marginally higher mean AUPRC (0.389 versus 0.385). For \textit{apple}, the Tier-2 Strict result (0.721 final, 0.738 validation-selected) is close to the Tier-1 frozen-backbone result (0.736): fine-tuning on nine positive images does not improve on frozen features.
+Table~\ref{tab:tier2_finetune} reports the fine-tuning campaign at 2\% positive retention for \textit{apple}, \textit{beaver}, and \textit{rocket}, with five paired seeds per class (60 runs). Mean final AUPRC ranges from 0.67--0.72 for \textit{apple} to 0.08--0.11 for \textit{beaver}; test prevalence is 1\% for each target. At the final step, Strict MCTS has the highest mean AUPRC for \textit{apple} and \textit{beaver} and the highest mean F1 for all three classes; for \textit{rocket}, Enhanced has a slightly higher mean AUPRC (0.389 versus 0.385). For \textit{apple}, Strict reaches $0.721\pm0.043$ final AUPRC and $0.738\pm0.037$ at the validation-selected checkpoint, compared with $0.736\pm0.017$ at the Tier-1 final checkpoint. These are different training and preprocessing protocols, not an isolated test of whether feature adaptation helps.
 
-Table~\ref{tab:tier2_frozen} tests this directly with the frozen-backbone control in the Tier-2 pipeline. Freezing the backbone gives equal or higher AUPRC for every sampler: at the validation-selected checkpoint the frozen run is higher in four of five seeds for each sampler, by 0.019--0.032 on average, and Strict MCTS reaches 0.729 at the final step and 0.763 when selected by validation, consistent with Tier~1. Within the frozen control, Strict MCTS again has the highest mean AUPRC under both protocols and beats Enhanced at the final step in five of five seeds; with five pairs per comparison, the smallest attainable Wilcoxon $p$ is 0.0625, so none of these differences is significant. The validation curves also peak earlier with the frozen backbone (median selected step 175--400 versus 200--600), and OHEM again peaks earliest.
+Table~\ref{tab:tier2_frozen} describes the frozen-backbone comparison in the Tier-2 pipeline. Its mean AUPRC is higher for every sampler under both checkpoint protocols, although this does not hold for every seed. At the validation-selected checkpoint the frozen run is higher in four of five seeds for each sampler, by 0.019--0.032 on average. Strict MCTS reaches $0.729\pm0.021$ at the final step and $0.763\pm0.016$ when selected by validation. It has the highest mean AUPRC within this frozen setting under both protocols and exceeds Enhanced at the final step in five of five seeds. No exact two-sided signed-rank comparison with five nonzero pairs can yield $p<0.05$ (minimum $p=0.0625$). Median selected steps are 175--400 for frozen runs and 200--600 for fine-tuned runs, but the validation grids differ. These observations neither establish equivalence nor isolate a causal effect of freezing the backbone.
 
 \IfFileExists{tables/tab_tier2_frozen.tex}{\input{tables/tab_tier2_frozen.tex}}{}
 
-Table~\ref{tab:tier2_pooled} pools the 15 class--seed pairs. At the final step, Strict MCTS has higher AUPRC than OHEM in 15 of 15 pairs and higher than Uniform and Enhanced in 12 of 15 (Holm-adjusted Wilcoxon $p < 0.001$, $0.007$, and $0.035$), and higher F1 than every alternative in all 15 pairs. With the checkpoint selected by validation AUPRC, no AUPRC difference remains (adjusted $p \ge 0.62$), and only the F1 difference to Uniform remains below 0.05. The two protocols therefore answer different questions. Every sampler reaches a similar peak, but the samplers differ in how much of that peak they retain by the end of training. The median validation-selected step is 100--450 for OHEM, depending on the class, and 600--650 for Strict MCTS.
+Table~\ref{tab:tier2_pooled} pools the 15 class--seed pairs. At the final step, Strict MCTS has higher AUPRC than OHEM in 15 of 15 pairs and higher than Uniform and Enhanced in 12 of 15, and higher F1 than every alternative in all 15 pairs. The corresponding nominal Holm-adjusted Wilcoxon AUPRC $p$-values are $<0.001$, $0.007$, and $0.035$, conditional on the pooling assumptions. With validation-selected checkpoints, adjusted AUPRC $p$-values are at least 0.62; only the F1 contrast with Uniform falls below 0.05 in its three-comparison family ($p=0.045$). This is insufficient evidence to conclude that peak performance is equal or that checkpoint selection removes a true difference. Selection maximizes validation AUPRC, not test AUPRC. Median selected steps are 100--450 for OHEM and 600--650 for Strict, depending on the class; later selection alone does not identify the mechanism responsible.
+
+Table~\ref{tab:tier2_classwise} retains each target as a separate setting. At the final step, the paired Strict-minus-Uniform AUPRC difference is $+0.041\pm0.029$ for \textit{apple}, $+0.022\pm0.018$ for \textit{beaver}, and $+0.023\pm0.040$ for \textit{rocket}. No classwise exact two-sided Wilcoxon AUPRC comparison rejects at 0.05. Some unadjusted paired-$t$ intervals exclude zero, illustrating the sensitivity to inferential assumptions with five seeds. The descriptive final-step advantage and the absence of a detected validation-selected AUPRC advantage should be reported separately.
 
 \IfFileExists{tables/tab_tier2_finetune.tex}{\input{tables/tab_tier2_finetune.tex}}{}
 \IfFileExists{tables/tab_tier2_pooled.tex}{\input{tables/tab_tier2_pooled.tex}}{}
+\input{tables/tab_tier2_classwise.tex}
 
 \subsection{Training and Hierarchy Diagnostics}
 Figure~\ref{fig:convergence} shows validation F1 and loss over training at 2\% positive retention. Figure~\ref{fig:heatmap} reports how MCTS visits are distributed across superclasses. These plots describe optimization and sampling behavior; test-set comparisons are reported in the tables.
@@ -267,17 +279,19 @@ The mechanism ablation does not support treating Q-normalization as a general im
 
 In multiclass training, reducing the focal-class share narrows Enhanced's accuracy deficit. Uniform Grouped also performs below ordinary Uniform sampling. These comparisons motivate closer study of batch composition, but the coverage-balanced policy changes the allocation of examples as well as class exposure. The experiments do not isolate a single cause of the performance gap. Full cumulative coverage is compatible with very low recall on the worst-performing classes; whole-run exposure inequality and exposure--recall associations describe this behavior without identifying its cause.
 
-With regard to the hypotheses, H1 receives partial support. With frozen embeddings, Strict MCTS has the best mean F1 at 2\% and 1\% retention without significant differences. With fine-tuning, it is significantly better at the final step but not at the validation-selected checkpoint. H2 is not supported: the Enhanced policy does not improve on Strict in either tier. H3 is supported for the ranking but not for absolute performance: in the controlled comparison on \textit{apple}, the frozen backbone matches or exceeds fine-tuning for every sampler, and Strict MCTS ranks first in both settings. With nine positive images, the pretrained features are not the bottleneck, and adapting them adds variance rather than signal.
+For H1, the observed means favor Strict in several settings, but the comparisons do not establish a general advantage over Uniform and OHEM. The Tier-1 correction family tests contrasts against Enhanced, not all pairs required by H1; the Tier-2 pooled results depend on assumptions not established by the records. H2 is not consistently supported: Enhanced has lower mean AUPRC than Strict in the Tier-1 binary settings, but has slightly higher mean AUPRC for fine-tuned \textit{rocket} under both checkpoint protocols and higher validation-selected F1 for \textit{apple}. H3 remains unresolved beyond a descriptive agreement in some rankings on \textit{apple}. One frozen target, protocol differences, and five seeds do not establish a stable ordering across representation regimes. The comparisons cannot identify whether representation quality is a bottleneck or whether adaptation adds variance.
 
-The Tier-2 protocol contrast suggests an interpretation that the experiments do not test directly. With nine positive images, all samplers drive the training loss close to zero within a few hundred steps, after which further updates mainly fit the few positives and the selected negatives. OHEM concentrates every update on the currently highest-loss candidates and reaches its validation peak earliest. Strict MCTS also seeks high-loss negatives, but at the level of a leaf class. The momentum average and visit-count bonus spread its selections across classes over time, which may act as a regularizer against fitting individual hard examples. In practice the final-step advantage matters when the validation set is too small to select checkpoints reliably; here it contains 50 positives per class.
+The Tier-2 checkpoint contrast is compatible with differences in training trajectories, but the records do not isolate regularization, memorization, or a benefit under unreliable validation. Each validation set has 50 positives for its binary target, and validation-set size was not varied. OHEM selects high-loss candidates from its sampled pool; MCTS selects a class using a loss estimate and visit-count bonus. Those algorithmic differences motivate further controlled comparisons, but do not by themselves explain the observed final-step differences. A validation-selected checkpoint is a selected validation maximum, not an estimate of the best attainable test model.
 
-The Tier-1 evidence is limited to frozen embeddings, five seeds per setting, and one binary target class. Tier 2 extends the binary comparison to three classes with fine-tuning, but only at 2\% retention, with one learning-rate setting chosen from a pilot on one of those classes. Its frozen-backbone control covers only \textit{apple}, and it differs from the fine-tuned runs in augmentation and validation frequency as well as in the frozen backbone. Its pooled tests treat class--seed pairs as exchangeable although seeds within a class are correlated. Semantic and Ward trees also differ in depth and branching, so their comparison does not isolate semantic content from topology. The validation confusion matrix needed to reconstruct the exact benchmark Ward tree is unavailable, although hierarchy statistics can be recomputed from the supplied outcomes. Appendix~\ref{app:reproducibility} records the provenance and verification details.
+The published GiantHunter study also cautions that adding less-challenging negatives need not improve performance at a fixed training budget (Section~2.1)~\cite{qu2025gianthunter}. Its domain-dependent selection results motivate this transfer study without establishing that MCTS, normalization, or mixed batches should improve visual classification. Our multiclass experiment further changes the binary negative-mining task, so its outcome is not a replication or refutation of the genomic result.
+
+The Tier-1 evidence is limited to frozen embeddings, five seeds per setting, and one binary target class. Tier 2 extends the binary comparison to three classes, only at 2\% retention and one fine-tuning learning-rate setting. The saved pilot evidence is insufficient to audit how that setting was chosen. Its frozen-backbone comparison covers only \textit{apple}, and also changes augmentation, validation frequency, and GPU hardware. Pooled tests require independence and exchangeability assumptions that cannot be verified from these fixed-split runs. No class-level population claim follows from three selected targets. Semantic and Ward trees also differ in depth and branching, so their comparison does not isolate semantic content from topology. The validation confusion matrix needed to reconstruct the exact benchmark Ward tree is unavailable, although reported hierarchy statistics can be aggregated from the supplied outcomes. Appendix~\ref{app:reproducibility} records the provenance and verification details.
 
 With five seeds, confidence intervals and paired $t$-tests remain sensitive to distributional assumptions. The main inferential family contains only the 12 stated contrasts, and non-significance does not establish equivalence. The mechanism, hierarchy, and sensitivity analyses are exploratory. In particular, selecting a sensitivity configuration from its observed test performance would require a new evaluation before treating that performance as a final estimate. The positive-retention labels describe subsampling settings rather than literal positive-to-negative pool ratios.
 
 \section{Conclusion}
 \label{sec:conclusion}
-We evaluated hierarchical MCTS-based negative mining on CIFAR-100 frozen embeddings at three positive-retention settings (10\%, 2\%, and 1\%) and in a 100-class curriculum. Strict MCTS is competitive in the binary experiments, but the full Enhanced policy does not show a reliable general advantage. Coverage-balanced sampling improves on Enhanced in the multiclass task while remaining below Uniform sampling. The ablations show why the effects of normalization and batch composition need to be measured separately. With a fine-tuned backbone, Strict MCTS retains more of its peak performance until the end of training than Uniform, OHEM, or Enhanced sampling, although all four reach similar validation-selected peaks, and a frozen-backbone control shows that fine-tuning does not improve on frozen features at this retention level. Establishing broader applicability requires more target classes and retention settings, frozen-backbone controls for every class, and rewards designed for non-stationarity, such as learning progress or discounted UCB.
+We evaluated a GiantHunter-inspired negative-sampling policy~\cite{qu2025gianthunter} on CIFAR-100 frozen embeddings at three positive-retention settings and in a 100-class curriculum, with a fine-tuning comparison on three binary targets at 2\% retention. Strict MCTS has favorable binary point estimates in several settings, but the evidence does not establish general superiority. The combined Enhanced policy has no consistent advantage; in the multiclass experiment, Uniform outperforms both Enhanced and Coverage-Balanced MCTS. Tier-2 final-step means favor Strict in the pooled comparison, while validation-selected AUPRC differences are less clear and per-class exact tests with five seeds do not reject at 0.05. These findings are conditional on the saved configurations, targets, and fixed split. The frozen comparison does not isolate representation learning. A stronger claim would require matched preprocessing and checkpoint grids, additional targets and data splits, and an inferential design that accounts for the repeated class--seed structure.
 
 \clearpage
 \bibliographystyle{unsrt}
@@ -289,12 +303,16 @@ We evaluated hierarchical MCTS-based negative mining on CIFAR-100 frozen embeddi
 \label{app:reproducibility}
 
 \subsection{Workflow and Executed Configurations}
-Notebook 01 performs preprocessing and reserves the stratified validation split described in Section~\ref{sec:setup}. Notebook 03 reports the sensitivity experiment's final-checkpoint and validation-selected-checkpoint outcomes, with fixed and calibrated thresholds. Notebook 04 contains the earlier end-to-end implementation checks. Notebook 06 runs the Tier-2 fine-tuning campaign of Section~\ref{sec:tier2} on a Colab GPU. Its per-run records, with GPU model, precision, library versions, training histories, and MCTS diagnostics, are stored in \texttt{results/real/tier2/}. Tables~\ref{tab:tier2_finetune}, \ref{tab:tier2_pooled}, and~\ref{tab:tier2_frozen} are generated from these records by \texttt{src/training/tier2\_gpu.py}.
+Notebook 01 performs preprocessing and reserves the stratified validation split described in Section~\ref{sec:setup}. Notebook 03 reports the sensitivity experiment's final-checkpoint and validation-selected-checkpoint outcomes, with fixed and calibrated thresholds. Notebook 04 contains the earlier end-to-end implementation checks. Notebook 06 runs the Tier-2 fine-tuning campaign of Section~\ref{sec:tier2} on a Colab GPU. Its per-run records, with GPU model, precision, library versions, training histories, and MCTS diagnostics, are stored in \texttt{results/real/tier2/}. Tables~\ref{tab:tier2_finetune}, \ref{tab:tier2_pooled}, and~\ref{tab:tier2_frozen} are generated from these records by \path{src/training/tier2_gpu.py}.
 
 \subsection{Source Records and Artifact Verification}
-The supplied REAL per-seed records can be used to recompute means, sample standard deviations, paired confidence intervals, and the 12-comparison Holm correction. We match runs by campaign, target class, retention setting, hierarchy, and seed, excluding unlisted historical records. All 116 available source files listed in the original artifact manifest match their recorded hashes; the confusion matrix and its sidecar are the two missing entries. The result sidecars retain a shared orchestration seed and a 100-step default, while individual records and training histories report seeds 42--46 and 1,000 or 2,000 updates. The per-run fields and histories are therefore needed to check the executed configurations; the sidecars alone are insufficient.
+The supplied REAL per-seed records can be used to recompute means, sample standard deviations, paired confidence intervals, and the 12-comparison Holm correction. We match runs by campaign, target class, retention setting, hierarchy, and seed, excluding unlisted historical records. Of 118 source entries in the historical artifact manifest, 115 match their recorded hashes, the confusion matrix and its sidecar are missing, and \path{paper_metadata.yaml} has changed. The metadata had already diverged through the author-email update in revision \texttt{9c867c0}; this review also aligns its abstract and author names with the manuscript. The historical manifest is not a current whole-repository integrity certificate. The result sidecars retain a shared orchestration seed and a 100-step default, while individual records and training histories report seeds 42--46 and 1,000 or 2,000 updates. The per-run fields and histories are therefore needed to check the executed configurations; the sidecars alone are insufficient.
 
 The recorded source revision identifies the Ward vector-based construction. The validation confusion matrix referenced by the artifact manifest is missing. The hierarchy statistics can be recomputed from the supplied outcomes; reconstructing the exact benchmark tree requires that matrix.
+
+The current review independently rechecked 464 raw-result hashes from the earlier verification file, the suite-listed Tier-1 binary and multiclass means and sample SDs, and all 80 Tier-2 records. The numerical values in the three existing Tier-2 tables reproduce from those records; the frozen comparison now also reports sample SDs, and the pooled table identifies its inferential assumptions. Table~\ref{tab:tier2_classwise} reports additional reanalyses of the same observations, not new experiments. Its inputs, hashes, classwise differences, intervals, exact tests, and nominal pooled tests are recorded in \path{paper/conservative_review_verification.json}; exact classwise signed-rank probabilities were also checked by enumerating all $2^5$ sign assignments. The historical manifest and raw results are retained unchanged.
+
+The fine-tuning records identify revision \texttt{9c867c0}, which does not contain \path{src/training/tier2_gpu.py}. The notebook supports injecting an embedded module into an older checkout; the recorded revision alone therefore does not identify the executed training source. The frozen records identify \texttt{6911b5f}, but neither campaign records a working-tree diff or executed-module hash. The source cannot be fully authenticated retrospectively. The saved configurations also enable cuDNN benchmarking, so matching random seeds does not guarantee bitwise-identical GPU outcomes. No new training was performed for this review.
 
 \clearpage
 
@@ -372,13 +390,7 @@ The supplementary figures compare computational cost and evaluation protocols, a
 
 \clearpage
 \subsection{Hierarchy Structure}
-\IfFileExists{figures/fig_ward_vs_semantic_dendrogram.pdf}{
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.95\linewidth]{figures/fig_ward_vs_semantic_dendrogram.pdf}
-  \caption{Empirical clustering structure from validation confusion measurements.}
-\end{figure}
-}{}
+The exported Ward dendrogram is omitted because its validation confusion matrix is unavailable for verification. A saved image alone does not establish that it depicts the hierarchy used in the benchmark. The numerical hierarchy comparison remains a comparison of the supplied run outcomes; its structural measurements are reported in Section~\ref{sec:results}.
 
 \clearpage
 \subsection{Positive Retention and Precision--Recall Diagnostics}

@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Tier-2 AUPRC differences, Strict MCTS minus the indicated alternative, within each target class (five paired seeds, fixed data split). Values are mean $\pm$ sample SD of the paired differences. Intervals are unadjusted 95\% paired Student-$t$ intervals, sensitive to distributional assumptions with five seeds. $p_W$ denotes the raw, exact two-sided Wilcoxon signed-rank test; none is below 0.05. These exploratory comparisons do not establish equivalence.}
+\label{tab:tier2_classwise}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Final step} & \multicolumn{3}{c}{Validation-selected checkpoint} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Target & Alternative & $\Delta \pm s_\Delta$ & 95\% CI & $p_W$ & $\Delta \pm s_\Delta$ & 95\% CI & $p_W$ \\
+\midrule
+apple & Uniform & $+0.041 \pm 0.029$ & $[+0.0049, +0.0774]$ & 0.0625 & $+0.019 \pm 0.019$ & $[-0.0038, +0.0427]$ & 0.1250 \\
+ & OHEM & $+0.055 \pm 0.056$ & $[-0.0147, +0.1247]$ & 0.0625 & $-0.004 \pm 0.024$ & $[-0.0337, +0.0263]$ & 0.8125 \\
+ & Enhanced & $+0.029 \pm 0.022$ & $[+0.0015, +0.0563]$ & 0.0625 & $+0.010 \pm 0.008$ & $[-0.00002, +0.0193]$ & 0.0625 \\
+\midrule
+beaver & Uniform & $+0.022 \pm 0.018$ & $[-0.0006, +0.0442]$ & 0.1250 & $+0.002 \pm 0.015$ & $[-0.0160, +0.0204]$ & 1.0000 \\
+ & OHEM & $+0.029 \pm 0.007$ & $[+0.0196, +0.0378]$ & 0.0625 & $+0.014 \pm 0.023$ & $[-0.0152, +0.0427]$ & 0.4375 \\
+ & Enhanced & $+0.022 \pm 0.010$ & $[+0.0095, +0.0351]$ & 0.0625 & $+0.006 \pm 0.018$ & $[-0.0164, +0.0288]$ & 0.6250 \\
+\midrule
+rocket & Uniform & $+0.023 \pm 0.040$ & $[-0.0267, +0.0722]$ & 0.4375 & $+0.006 \pm 0.033$ & $[-0.0345, +0.0464]$ & 0.8125 \\
+ & OHEM & $+0.056 \pm 0.045$ & $[+0.0001, +0.1111]$ & 0.0625 & $+0.022 \pm 0.053$ & $[-0.0433, +0.0874]$ & 0.3125 \\
+ & Enhanced & $-0.004 \pm 0.040$ & $[-0.0533, +0.0454]$ & 1.0000 & $-0.013 \pm 0.016$ & $[-0.0330, +0.0067]$ & 0.1875 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
