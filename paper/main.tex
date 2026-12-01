@@ -33,6 +33,9 @@
 We evaluate hierarchical Monte Carlo Tree Search (MCTS) for hard negative
 mining on CIFAR-100 in two regimes: frozen ResNet-18 embeddings (Tier 1)
 and end-to-end fine-tuning of an ImageNet-pretrained ResNet-18 (Tier 2).
+We interpret the sampler as adaptive hierarchical bandit selection inspired
+by reinforcement learning; using MCTS alone does not establish a
+reinforcement-learning formulation.
 Tier 1 compares Uniform, Online Hard Example Mining, Strict MCTS, and
 Enhanced variants across five paired seeds per setting. Strict MCTS is
 competitive in its binary one-vs-rest experiments, whereas the complete
@@ -58,7 +61,7 @@ describe the evaluated settings and do not establish general superiority.
 
 \end{abstract}
 
-\keywords{Monte Carlo Tree Search, Hard Negative Mining, Hierarchical Classification, Class Imbalance, Curriculum Learning, Reinforcement Learning}
+\keywords{Monte Carlo Tree Search, Hard Negative Mining, Hierarchical Classification, Class Imbalance, Curriculum Learning, Adaptive Sampling}
 
 \section{Introduction}
 \label{sec:intro}
@@ -69,7 +72,9 @@ Online Hard Example Mining (OHEM)~\cite{shrivastava2016training} ranks candidate
 
 Qu et al.~\cite{qu2025gianthunter} introduced \textit{GiantHunter}, which uses Monte Carlo Tree Search (MCTS) to select negative viral genomes from a biological taxonomy. This motivates testing hierarchical negative mining in a visual domain. Two design choices warrant evaluation: the scale of the action-value estimates used in the Upper Confidence Bound (UCB1) rule~\cite{auer2002finite}, and the proportion of a batch drawn from a selected class. Value normalization and mixing mined examples with uniform samples are intended to control the value scale and batch composition, respectively. Their effect on classification performance must be measured.
 
-We present \textbf{MCTS-HNM}, a framework for evaluating these choices on CIFAR-100 with frozen embeddings and a fine-tuned backbone. Negative selection is treated as a bandit problem over a hierarchy $\mathcal{T}$ whose leaves represent fine classes. We examine the following components:
+GiantHunter explicitly frames its selector as reinforcement learning (Section~2.1), identifying an agent, an environment, and a loss-based reward~\cite{qu2025gianthunter}. We adopt its sampling rules and distinguish that motivating interpretation from the mechanism evaluated here. Our operational description is adaptive selection over a class hierarchy with non-stationary loss feedback. Section~\ref{sec:rl_scope} specifies the limits of the reinforcement-learning analogy.
+
+We present \textbf{MCTS-HNM}, a framework for evaluating these choices on CIFAR-100 with frozen embeddings and a fine-tuned backbone. Negative selection uses a bandit-inspired rule over a hierarchy $\mathcal{T}$ whose leaves represent fine classes. We examine the following components:
 \begin{enumerate}
     \item \textbf{Min-Max $Q$-Value Normalization}: Sibling-level normalization maps action values into $[0, 1]$ before UCB selection. We test whether this rescaling improves on raw values.
     \item \textbf{Dual-Stream Hybrid Batching}: A fraction $\beta$ of the negative batch is sampled uniformly, and the remaining examples come from an MCTS-selected leaf.
@@ -99,6 +104,14 @@ Experiments on CIFAR-100~\cite{krizhevsky2009learning} across five seeds evaluat
 
 \section{Methodology}
 \label{sec:method}
+
+\subsection{Scope of the Reinforcement-Learning Analogy}
+\label{sec:rl_scope}
+In our sampler, an action selects a class, the feedback is the loss on its sampled instances, and the selection rule adapts through updated difficulty estimates and visit counts. The loss distribution changes as the classifier is trained. We therefore describe the mechanism as a non-stationary hierarchical bandit-inspired sampler. Bandit action-value methods provide a connection to reinforcement learning~\cite{sutton2018reinforcement}, but this description is not a proved reduction to a stationary bandit or a specified Markov decision process.
+
+For binary mining, the reward follows GiantHunter's negative cross-entropy in Equation~(2), and the leaf update follows the exponential smoothing in Equation~(3)~\cite{qu2025gianthunter}. The multiclass extension uses cross-entropy with the selected instances' true class labels. In our implementation, $Q_l$ tracks immediate sampled loss; it is not trained to estimate a discounted return over future classifier updates. Ancestor values aggregate child estimates by instance count. The tree represents class groups, and traversal does not simulate future training trajectories or optimize their cumulative validation performance. We retain the MCTS operation names used by GiantHunter (Section~2.2) to identify the transferred procedure, without treating those names as sufficient evidence of reinforcement learning.
+
+The classifier is trained with supervised labels in both tiers. Fine-tuning in Tier~2 changes which classifier parameters are updated; it does not by itself establish reinforcement learning in the sampler. The experiments test classification outcomes under adaptive sampling, not whether the selector learns a policy that maximizes long-term training benefit.
 
 \subsection{Hierarchical Tree Formulations}
 Let $\mathcal{T} = (\mathcal{V}, \mathcal{E})$ denote a rooted directed tree representing the negative label space. We consider two tree topologies:
@@ -281,7 +294,7 @@ In multiclass training, reducing the focal-class share narrows Enhanced's accura
 
 For H1, the observed means favor Strict in several settings, but the comparisons do not establish a general advantage over Uniform and OHEM. The Tier-1 correction family tests contrasts against Enhanced, not all pairs required by H1; the Tier-2 pooled results depend on assumptions not established by the records. H2 is not consistently supported: Enhanced has lower mean AUPRC than Strict in the Tier-1 binary settings, but has slightly higher mean AUPRC for fine-tuned \textit{rocket} under both checkpoint protocols and higher validation-selected F1 for \textit{apple}. H3 remains unresolved beyond a descriptive agreement in some rankings on \textit{apple}. One frozen target, protocol differences, and five seeds do not establish a stable ordering across representation regimes. The comparisons cannot identify whether representation quality is a bottleneck or whether adaptation adds variance.
 
-The Tier-2 checkpoint contrast is compatible with differences in training trajectories, but the records do not isolate regularization, memorization, or a benefit under unreliable validation. Each validation set has 50 positives for its binary target, and validation-set size was not varied. OHEM selects high-loss candidates from its sampled pool; MCTS selects a class using a loss estimate and visit-count bonus. Those algorithmic differences motivate further controlled comparisons, but do not by themselves explain the observed final-step differences. A validation-selected checkpoint is a selected validation maximum, not an estimate of the best attainable test model.
+The Tier-2 checkpoint contrast is compatible with differences in training trajectories, but the records do not isolate regularization, memorization, or a benefit under unreliable validation. Each validation set has 50 positives for its binary target, and validation-set size was not varied. OHEM selects high-loss candidates from its sampled pool; MCTS selects a class using a loss estimate and visit-count bonus. Higher immediate loss is a hardness signal, not a measurement of the marginal benefit of selecting that class for future generalization. Those algorithmic differences motivate further controlled comparisons, but do not by themselves explain the observed final-step differences. A validation-selected checkpoint is a selected validation maximum, not an estimate of the best attainable test model.
 
 The published GiantHunter study also cautions that adding less-challenging negatives need not improve performance at a fixed training budget (Section~2.1)~\cite{qu2025gianthunter}. Its domain-dependent selection results motivate this transfer study without establishing that MCTS, normalization, or mixed batches should improve visual classification. Our multiclass experiment further changes the binary negative-mining task, so its outcome is not a replication or refutation of the genomic result.
 
@@ -291,6 +304,8 @@ With five seeds, confidence intervals and paired $t$-tests remain sensitive to d
 
 \section{Conclusion}
 \label{sec:conclusion}
+Our use of MCTS denotes adaptive hierarchical sampling inspired by GiantHunter's reinforcement-learning framing~\cite{qu2025gianthunter}; the present implementation and experiments do not establish optimization of a long-term training return.
+
 We evaluated a GiantHunter-inspired negative-sampling policy~\cite{qu2025gianthunter} on CIFAR-100 frozen embeddings at three positive-retention settings and in a 100-class curriculum, with a fine-tuning comparison on three binary targets at 2\% retention. Strict MCTS has favorable binary point estimates in several settings, but the evidence does not establish general superiority. The combined Enhanced policy has no consistent advantage; in the multiclass experiment, Uniform outperforms both Enhanced and Coverage-Balanced MCTS. Tier-2 final-step means favor Strict in the pooled comparison, while validation-selected AUPRC differences are less clear and per-class exact tests with five seeds do not reject at 0.05. These findings are conditional on the saved configurations, targets, and fixed split. The frozen comparison does not isolate representation learning. A stronger claim would require matched preprocessing and checkpoint grids, additional targets and data splits, and an inferential design that accounts for the repeated class--seed structure.
 
 \clearpage

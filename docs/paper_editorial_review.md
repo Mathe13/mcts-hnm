@@ -55,3 +55,11 @@ The existing Tier-2 exporters were checked before the editorial table changes. T
 ## Validation
 
 The selected publication, provenance, Tier-2, and metadata checks passed: 28 tests, with two numerical-precision warnings from synthetic constant-difference fixtures. The revised LaTeX builds with BibTeX; the final log has no undefined references or overflowing boxes. The frozen and classwise tables were visually inspected in the rendered PDF. Text inspection found no suspicious invisible Unicode; the deterministic cleanup pass made no changes.
+
+## Reinforcement-learning terminology
+
+A subsequent terminology clarification attributes the RL framing to GiantHunter Sections 2.1–2.2 and describes this implementation as adaptive, non-stationary hierarchical bandit-inspired sampling. Binary loss feedback and exponential smoothing are tied to the original Equations (2) and (3); the multiclass reward is identified as an extension. The manuscript distinguishes immediate difficulty estimates from a learned long-term return, and the class hierarchy from simulated future training trajectories. Bandit methods provide a connection to RL, without establishing a formal stationary-bandit or Markov-decision-process formulation for this implementation.
+
+The abstract and conclusion state the limited scope, the metadata abstract is synchronized, and the unqualified RL keyword is replaced with Adaptive Sampling. Supervised classifier fine-tuning in Tier 2 is distinguished from learning a sampler policy that maximizes future training benefit. This clarification changes terminology and interpretation, with the numerical results, equations, and experimental records preserved.
+
+Follow-up validation: the metadata loader test passed, LaTeX/BibTeX compiled without undefined references or overflowing boxes, and direct comparisons confirmed that the Results section, displayed equations, existing labels, tables, and experimental records were preserved.
