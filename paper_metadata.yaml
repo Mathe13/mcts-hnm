@@ -7,19 +7,16 @@ authors:
   - name: "Matheus de Lima"
     affiliation: "PPGC - Universidade Federal do Rio Grande do Sul (UFRGS)"
     email: "matheuslimaaa13@gmail.com"
-  - name: "Co-Author Placeholder"
+  - name: "Bernardo Nery Belleza"
     affiliation: "PPGC - Universidade Federal do Rio Grande do Sul (UFRGS)"
-    email: "coauthor@inf.ufrgs.br"
 
 institution: "Postgraduate Program in Computer Science (PPGC)\nUniversidade Federal do Rio Grande do Sul (UFRGS)\nPorto Alegre, RS, Brazil"
 
 abstract: >
-  Deep image classification under severe class imbalance and hierarchical label structures presents significant challenges for standard training regimes. Uniform negative sampling is statistically inefficient when rare positive classes must be discriminated from hundreds of negative categories, while naive batch-level hard negative mining (OHEM) suffers from high variance and gradient instability. In this work, we investigate Monte Carlo Tree Search (MCTS) as an active reinforcement learning agent for hierarchical hard negative mining (MCTS-HNM). Formulating negative selection as sequential tree traversal under Upper Confidence Bound (UCB1), our agent navigates semantic and empirical confusion taxonomies to mine informative, high-loss negatives. We introduce two key algorithmic innovations: sibling Min-Max Q-value normalization to stabilize UCB1 exploration across heterogeneous hierarchy depths, and a Dual-Stream batching mechanism combining MCTS hard negatives with uniform anchors to prevent representational collapse. Evaluated across Imbalanced Binary One-vs-Rest and 100-way Multi-Class curriculum settings on CIFAR-100 across 5 random seeds, MCTS-HNM statistically significantly outperforms Uniform Sampling, OHEM, and strict unnormalized MCTS, improving minority AUPRC by up to 8.4% and worst-class recall by 11.2%.
+  We evaluate GiantHunter-inspired hierarchical Monte Carlo Tree Search (MCTS) for hard negative mining on CIFAR-100, using frozen ResNet-18 embeddings and end-to-end fine-tuning. Five paired seeds per setting compare Uniform, Online Hard Example Mining (OHEM), Strict MCTS, and an Enhanced policy combining value normalization with mixed uniform/mined batches. Strict is competitive in binary classification, but Enhanced has no consistent advantage. At 2% positive retention, the exploratory normalization main effect on AUPRC is -0.0504 (95% CI [-0.0805,-0.0203]). In 100-class classification, reducing the focal-class share improves Enhanced's mean accuracy from 33.43% to 53.06%, below Uniform's 63.85%. Fine-tuning on three binary targets favors Strict at the final training step in a nominal pooled analysis; classwise exact tests do not reject at 0.05, and validation-selected AUPRC comparisons show no clear advantage. A frozen-backbone comparison also changes augmentation and validation frequency, preventing attribution to representation learning. Hierarchy, checkpoint, threshold, sensitivity, and cost analyses qualify these findings. We describe the selector conservatively as adaptive hierarchical bandit-inspired sampling: the transferred MCTS rules do not establish optimization of long-term training return.
 
 keywords:
   - "Monte Carlo Tree Search"
   - "Hard Negative Mining"
-  - "Hierarchical Classification"
   - "Class Imbalance"
-  - "Curriculum Learning"
-  - "Reinforcement Learning"
+  - "Adaptive Sampling"
