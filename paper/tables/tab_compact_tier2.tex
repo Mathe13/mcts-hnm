@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{Tier 2: test AUPRC means $\pm$ sample SD, five paired seeds at 2\% positive retention. The first three blocks fine-tune the backbone. Selected checkpoints maximize validation AUPRC. Frozen apple also changes augmentation, validation frequency, and hardware.}
+\label{tab:compact_tier2}
+\begin{tabular}{llcc}
+\toprule
+Target / regime & Sampler & Final AUPRC & Selected AUPRC \\
+\midrule
+apple & Uniform & 0.680 $\pm$ 0.055 & 0.718 $\pm$ 0.054 \\
+ & OHEM & 0.666 $\pm$ 0.068 & 0.741 $\pm$ 0.041 \\
+ & Strict & 0.721 $\pm$ 0.043 & 0.738 $\pm$ 0.037 \\
+ & Enhanced & 0.692 $\pm$ 0.048 & 0.728 $\pm$ 0.041 \\
+beaver & Uniform & 0.085 $\pm$ 0.036 & 0.106 $\pm$ 0.037 \\
+ & OHEM & 0.078 $\pm$ 0.029 & 0.095 $\pm$ 0.022 \\
+ & Strict & 0.107 $\pm$ 0.033 & 0.108 $\pm$ 0.035 \\
+ & Enhanced & 0.085 $\pm$ 0.031 & 0.102 $\pm$ 0.027 \\
+rocket & Uniform & 0.363 $\pm$ 0.100 & 0.417 $\pm$ 0.125 \\
+ & OHEM & 0.330 $\pm$ 0.141 & 0.401 $\pm$ 0.133 \\
+ & Strict & 0.385 $\pm$ 0.121 & 0.423 $\pm$ 0.123 \\
+ & Enhanced & 0.389 $\pm$ 0.122 & 0.436 $\pm$ 0.120 \\
+\midrule
+apple / frozen & Uniform & 0.713 $\pm$ 0.036 & 0.751 $\pm$ 0.009 \\
+ & OHEM & 0.702 $\pm$ 0.020 & 0.760 $\pm$ 0.019 \\
+ & Strict & 0.729 $\pm$ 0.021 & 0.763 $\pm$ 0.016 \\
+ & Enhanced & 0.699 $\pm$ 0.013 & 0.749 $\pm$ 0.007 \\
+
+\bottomrule
+\end{tabular}
+\end{table}

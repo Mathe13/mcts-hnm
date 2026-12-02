@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Mechanism and hierarchy ablations: final test means $\pm$ sample SD, five paired seeds on apple at 2\% retention. F1 uses validation-calibrated thresholds. Semantic Enhanced is the reference for the Ward comparison.}
+\label{tab:compact_ablation}
+\begin{tabular}{lcc}
+\toprule
+Configuration & F1 (\%) & AUPRC \\
+\midrule
+Strict / semantic & 69.7 $\pm$ 1.8 & 0.736 $\pm$ 0.017 \\
+Q-Norm only & 65.6 $\pm$ 4.0 & 0.684 $\pm$ 0.010 \\
+Dual-Stream only & 71.1 $\pm$ 1.5 & 0.734 $\pm$ 0.018 \\
+Enhanced / semantic & 68.0 $\pm$ 3.1 & 0.685 $\pm$ 0.023 \\
+Enhanced / Ward & 64.7 $\pm$ 5.0 & 0.675 $\pm$ 0.041 \\
+
+\bottomrule
+\end{tabular}
+\end{table}

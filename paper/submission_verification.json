@@ -1,0 +1,31 @@
+{
+  "source_commit": "ea9edeff905e80210de20c5ce890d7e2a21c847a",
+  "format": {
+    "content_pages": 7,
+    "reference_pages": 1,
+    "total_pages": 8,
+    "single_column": true,
+    "style": "Unmodified public PRIMEarxiv mirror, checked against the Overleaf example",
+    "style_sha256": "0b60acdaf6022bb253a646be487912faf398187301f5bb104dda870ea85accea",
+    "template_url": "https://www.overleaf.com/latex/templates/arxiv-and-prime-ai-style-template/qdnhqytdqzsc",
+    "style_source": "https://github.com/josearangos/Speech-separation-in-real-time-using-deep-learning-architectures/blob/main/PRIMEarxiv.sty"
+  },
+  "retained_metric_cells_verified": 90,
+  "displayed_equations_preserved": 4,
+  "complete_report_source_preserved_except_style_package_name": true,
+  "raw_results_and_original_tables_unchanged": true,
+  "main_tables": 4,
+  "main_figures": 2,
+  "omitted_from_short_article": [
+    "FPR@95",
+    "Macro-F1",
+    "Separate pooled and classwise inference tables",
+    "Selected-step medians and seed-win columns in frozen table",
+    "Duplicate ablation plot",
+    "Convergence and visitation plots",
+    "Supplementary diagnostic figures"
+  ],
+  "full_report": "paper/full_report.pdf",
+  "verification_basis": "New table cells checked against original verified tables; F1 in the ablation is converted from fractions to percentages. Existing raw-result checks remain in conservative_review_verification.json.",
+  "abstract_metadata": "Synchronized with the short manuscript"
+}

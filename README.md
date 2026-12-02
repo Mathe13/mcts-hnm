@@ -215,6 +215,12 @@ For an in-depth scientific audit of historical vs verified results, budget equiv
 
 ---
 
+## Manuscript versions
+
+The [submission article](paper/main.pdf) has seven pages of content and one page of references in the suggested single-column PRIME template. It retains the binary and multiclass benchmarks, Tier-2 fine-tuning and frozen comparison, mechanism and hierarchy ablations, evaluation protocols, sensitivity, and cost analysis. Four tables focus on the metrics used in the discussion.
+
+The [complete report](paper/full_report.pdf) retains the previous 29-page manuscript, including full metric tables and diagnostics. Its source uses `PRIMEarxiv-report.sty`; the submission uses `PRIMEarxiv.sty`. The original tables and raw results are unchanged. Artifact exporters continue to generate the original tables; the submission's four `tab_compact_*.tex` tables are editorial projections of those verified values. [Submission verification](paper/submission_verification.json) records the page count and numerical checks.
+
 ## Citation & References
 
 - Qu, F., Peng, C., Guan, J., Wang, D., Sun, Y., & Shang, J. (2025). *GiantHunter: accurate detection of giant virus in metagenomic data using reinforcement-learning and Monte Carlo tree search*. **Bioinformatics**, 41(Supplement_1), i30–i39.
