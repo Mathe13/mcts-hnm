@@ -317,9 +317,6 @@ We evaluated a GiantHunter-inspired negative-sampling policy~\cite{qu2025gianthu
 \section{Reproducibility Statement}
 \label{app:reproducibility}
 
-\subsection{Study Planning and Development}
-The repository documents a specification-driven workflow through a versioned roadmap, feature specifications, implementation tasks, and verification reports. The master roadmap, approved on 8 November 2026 and committed in revision \texttt{282eb93}, specifies the Uniform, OHEM, Strict MCTS, and Enhanced comparisons, semantic and Ward hierarchies, frozen-embedding and end-to-end training tiers, and evaluation across at least five random seeds. Subsequent feature records track implementation and testing of these components and extensions to the experimental design. These planning and development records are available under \path{.specs/features/}, with architectural decisions and project state in \path{.specs/STATE.md}.
-
 \subsection{Workflow and Executed Configurations}
 Notebook 01 performs preprocessing and reserves the stratified validation split described in Section~\ref{sec:setup}. Notebook 03 reports the sensitivity experiment's final-checkpoint and validation-selected-checkpoint outcomes, with fixed and calibrated thresholds. Notebook 04 contains the earlier end-to-end implementation checks. Notebook 06 runs the Tier-2 fine-tuning campaign of Section~\ref{sec:tier2} on a Colab GPU. Its per-run records, with GPU model, precision, library versions, training histories, and MCTS diagnostics, are stored in \texttt{results/real/tier2/}. Tables~\ref{tab:tier2_finetune}, \ref{tab:tier2_pooled}, and~\ref{tab:tier2_frozen} are generated from these records by \path{src/training/tier2_gpu.py}.
 
