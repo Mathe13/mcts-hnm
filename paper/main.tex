@@ -82,7 +82,7 @@ We present \textbf{MCTS-HNM}, a framework for evaluating these choices on CIFAR-
     \item \textbf{Dynamic Leaf Sub-Clustering}: An optional entropy-based expansion partitions a class leaf into groups of instances. Its end-to-end implementation is examined separately from the principal benchmarks.
 \end{enumerate}
 
-We organize the analysis around three questions. The supplied records do not establish that these hypotheses were specified before observing the outcomes:
+The study investigates three hypotheses:
 \begin{itemize}
     \item \textbf{H1 (hierarchical mining).} Under severe positive scarcity, Strict MCTS negative selection yields higher minority-class AUPRC and F1 than Uniform sampling and OHEM.
     \item \textbf{H2 (enhancements).} $Q$-normalization and Dual-Stream batching (the Enhanced policy) improve on Strict MCTS.
@@ -316,6 +316,9 @@ We evaluated a GiantHunter-inspired negative-sampling policy~\cite{qu2025gianthu
 \appendix
 \section{Reproducibility Statement}
 \label{app:reproducibility}
+
+\subsection{Study Planning and Development}
+The repository documents a specification-driven workflow through a versioned roadmap, feature specifications, implementation tasks, and verification reports. The master roadmap, approved on 8 November 2026 and committed in revision \texttt{282eb93}, specifies the Uniform, OHEM, Strict MCTS, and Enhanced comparisons, semantic and Ward hierarchies, frozen-embedding and end-to-end training tiers, and evaluation across at least five random seeds. Subsequent feature records track implementation and testing of these components and extensions to the experimental design. These planning and development records are available under \path{.specs/features/}, with architectural decisions and project state in \path{.specs/STATE.md}.
 
 \subsection{Workflow and Executed Configurations}
 Notebook 01 performs preprocessing and reserves the stratified validation split described in Section~\ref{sec:setup}. Notebook 03 reports the sensitivity experiment's final-checkpoint and validation-selected-checkpoint outcomes, with fixed and calibrated thresholds. Notebook 04 contains the earlier end-to-end implementation checks. Notebook 06 runs the Tier-2 fine-tuning campaign of Section~\ref{sec:tier2} on a Colab GPU. Its per-run records, with GPU model, precision, library versions, training histories, and MCTS diagnostics, are stored in \texttt{results/real/tier2/}. Tables~\ref{tab:tier2_finetune}, \ref{tab:tier2_pooled}, and~\ref{tab:tier2_frozen} are generated from these records by \path{src/training/tier2_gpu.py}.

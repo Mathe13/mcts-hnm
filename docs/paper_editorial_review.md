@@ -18,11 +18,15 @@ Tier 2 contains 60 fine-tuning records, covering apple, beaver, and rocket, and 
 
 The new `paper/conservative_review_verification.json` retains Tier-2 means and sample SDs, paired differences, unadjusted paired-t intervals, exact signed-rank probabilities, nominal pooled tests, and input hashes. Classwise exact signed-rank probabilities were independently checked by enumerating the 32 sign assignments. This verifies the arithmetic under the test's assumptions; it does not establish those assumptions or create more observations.
 
+## Planning traceability
+
+The [master roadmap](../.specs/features/00-epic-roadmap/spec.md), approved on 2026-11-08 and committed in `282eb93`, documents the experimental comparisons and two-tier design. The [Tier-1 benchmark specification](../.specs/features/04-tier1-benchmark-suite/spec.md), its tasks and verification reports, and the [end-to-end extension specification](../.specs/features/05-extensions-and-e2e/spec.md) document the development and testing process. The manuscript now acknowledges this history and states its hypotheses directly.
+
 ## Changes to interpretation
 
 | Finding | Revision |
 | --- | --- |
-| The original manuscript called the hypotheses antecedent to the experiments without a dated record establishing that chronology. | They are now questions organizing the analysis, without a prespecification claim. |
+| The repository contains a versioned study roadmap, specifications, implementation tasks, and verification reports. | The paper states its hypotheses directly and documents this planning and development history in the reproducibility appendix. |
 | Tier-1's 12-test correction family compares methods against Enhanced. | The discussion no longer treats it as testing every contrast required for superiority of Strict over Uniform and OHEM. |
 | Tier-2 pooled tests treat 15 class–seed pairs as observations. | The paper identifies them as nominal, exploratory tests conditional on unverified independence/exchangeability assumptions. Correction is local to three comparisons within a metric and protocol. |
 | Validation-selected AUPRC contrasts do not reject. | The abstract and conclusion no longer claim that differences vanish, peaks are equal, or the samplers are equivalent. |
