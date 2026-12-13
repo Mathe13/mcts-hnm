@@ -1,52 +1,75 @@
-# Paper review against supplied execution results
+# Paper review against saved experimental results
 
-Updated after the REAL execution files were supplied. The manuscript follows the natural-language-editor skill in Moderate Mode. Effective passages, citations, displayed equations, and the primary numerical results were preserved. This update recomputes summaries from saved outcomes; it does not rerun training or modify raw result files.
+Updated on 2026-12-01 from repository revision `b840790`. This is an editorial and numerical review of existing observations. It does not rerun training, alter raw results, or add independent experimental replications. The manuscript remains in English. Its abstract names both regimes in the opening sentence: frozen embeddings in Tier 1 and end-to-end ResNet-18 fine-tuning in Tier 2. The frozen apple comparison is identified separately.
 
-## Evidence checked
+## Original GiantHunter publication
 
-The review selects 90 binary sampler records, 10 hierarchy records, and 20 multiclass records by the run IDs listed in their campaign summaries. Each setting contains seeds 42–46. The sensitivity summary contains 16 configurations with five per-seed outcomes each. The two-seed end-to-end summary remains an implementation check. One hundred historical atomic records without a campaign name are excluded from the main aggregation.
+The reference now identifies the published article by Fuchuan Qu, Cheng Peng, Jiaojiao Guan, Donglin Wang, Yanni Sun, and Jiayu Shang: [GiantHunter: accurate detection of giant virus in metagenomic data using reinforcement-learning and Monte Carlo tree search](https://academic.oup.com/bioinformatics/article/41/Supplement_1/i30/8199392), *Bioinformatics* 41, Supplement 1, i30–i39, DOI `10.1093/bioinformatics/btaf239`. The previous entry had incorrect authors, title, issue, and pagination. The citation key is preserved.
 
-The 116 available source files referenced by the historical artifact manifest match their SHA-256 hashes. The validation confusion matrix and its sidecar are the two missing entries. The original manifest is retained as an export record. Derived values and hashes of all supplied raw result files are recorded in `paper/result_verification.json`.
+The publisher page did not return full text through the web reader. The published article was checked using its [Europe PMC full-text XML](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261416/fullTextXML), including its bibliographic front matter, methods, and tables. The arXiv preprint was also consulted, but the published version takes precedence.
 
-| Evidence | Verification | Manuscript change |
-| --- | --- | --- |
-| Binary benchmark | Campaign summaries agree with individual final metrics; histories end at 1,000 updates | Principal numerical results retained |
-| Multiclass benchmark | Campaign summaries agree with individual final metrics; histories end at 2,000 updates | Principal numerical results and full cumulative coverage retained |
-| Paired comparisons | Independent Student-t calculations and Holm adjustment agree with publication functions | Same nine binary F1 and three multiclass Top-1 contrasts |
-| Mechanism ablations | Means, sample SDs, paired main effects, and interaction recomputed | Dispersion added to the ablation table; exploratory effects tabulated separately |
-| Hierarchy comparison | Paired differences, confidence intervals, and raw p-values recomputed | Numerical comparison verified; non-significance does not establish equivalence |
-| Checkpoint and threshold outcomes | Four evaluations recomputed for each principal sampler at 2% retention | New table separates final and validation-selected checkpoints and fixed and calibrated thresholds |
-| Computational cost | Durations and operation counts recomputed at 2% retention | New table reports training-loop time and candidate-example forwards |
-| Sensitivity sweep | All 16 F1/AUPRC means and sample SDs agree with five per-seed outcomes | Plot protocol identified; observed best test mean remains exploratory |
+The manuscript distinguishes the original sampler ablation, the original tool-level inference comparison, and the current CIFAR-100 experiments. Section references and equation references identify the sampling rules inherited from GiantHunter. Min-Max normalization, Dual-Stream batching, and entropy-quantile subdivision are identified as additional choices. No genomic effect size or runtime gain is transferred to the visual experiments.
 
-## Findings carried into the paper
+## Evidence and numerical checks
 
-The labels 1:10, 1:50, and 1:100 denote retention of 10%, 2%, and 1% of available positive examples, producing 45, 9, and 4 positives against 44,550 negatives. The evaluated target remains beaver. The supplied files do not add replicated target classes or a five-seed end-to-end benchmark.
+The earlier verification file covers 90 binary sampler records, 10 hierarchy records, and 20 multiclass records selected by their campaign run IDs, plus a 16-cell sensitivity grid. The present review checks those numerical summaries against saved outcomes and verifies the 464 raw-result hashes in `paper/result_verification.json`. Historical runs outside those campaign selections remain excluded from the principal estimates.
 
-Among the four principal binary samplers, OHEM has the highest mean F1 at 10% retention; Strict MCTS has the highest at 2% and 1%. None of the nine binary F1 contrasts against Enhanced survives the 12-test Holm correction. The three multiclass Top-1 contrasts against Enhanced remain significant under that correction. This family does not test every method pair.
+Tier 2 contains 60 fine-tuning records, covering apple, beaver, and rocket, and 20 frozen-backbone records on apple. Each setting has seeds 42–46 and nine retained positive training images. Training histories, update counts, and validation-selected steps agree within all 80 records. The numerical entries of the three existing Tier-2 tables reproduce from the saved records.
 
-At 2% retention, the exploratory normalization main effect on AUPRC is -0.050364, with between-seed SD 0.024237 and unadjusted 95% paired-t interval [-0.080458, -0.020270]. The Dual-Stream main effect is -0.000597, SD 0.015054, interval [-0.019289, 0.018096]. The interaction is 0.003195, SD 0.029988, interval [-0.034040, 0.040430]. Main effects average paired on-minus-off differences over the other factor. The interaction is the difference between Dual-Stream effects with and without normalization. These estimates are outside the primary correction family.
+The new `paper/conservative_review_verification.json` retains Tier-2 means and sample SDs, paired differences, unadjusted paired-t intervals, exact signed-rank probabilities, nominal pooled tests, and input hashes. Classwise exact signed-rank probabilities were independently checked by enumerating the 32 sign assignments. This verifies the arithmetic under the test's assumptions; it does not establish those assumptions or create more observations.
 
-The Semantic-minus-Ward AUPRC difference is 0.009906, SD 0.054044, with 95% paired-t interval [-0.057198, 0.077010] and raw p=0.702912. Semantic maximum and mean leaf depths are 2; the benchmark Ward maximum depth is 39 and mean leaf depth is 17.4545. The comparison changes both hierarchy information and topology.
+## Changes to interpretation
 
-Enhanced final-checkpoint F1 at 2% retention is 52.4% ± 9.4% with a fixed threshold and 68.0% ± 3.1% with a validation-calibrated threshold. At the checkpoint selected by validation AUPRC, the values are 69.3% ± 2.4% and 70.8% ± 2.9%. These are means and sample SDs over the same five seeds, not independent replications.
+| Finding | Revision |
+| --- | --- |
+| The repository contains a versioned study roadmap, specifications, implementation tasks, and verification reports. | The paper states its hypotheses directly; development-history details remain in the repository specifications. |
+| Tier-1's 12-test correction family compares methods against Enhanced. | The discussion no longer treats it as testing every contrast required for superiority of Strict over Uniform and OHEM. |
+| Tier-2 pooled tests treat 15 class–seed pairs as observations. | The paper identifies them as nominal, exploratory tests conditional on unverified independence/exchangeability assumptions. Correction is local to three comparisons within a metric and protocol. |
+| Validation-selected AUPRC contrasts do not reject. | The abstract and conclusion no longer claim that differences vanish, peaks are equal, or the samplers are equivalent. |
+| The frozen comparison changes augmentation, evaluation cadence, and GPU hardware. | It is described as a protocol comparison. It does not identify the causal effect of backbone adaptation. |
+| Some sampler rankings change with target, metric, and checkpoint. | H2 and H3 receive qualified descriptions; the paper does not claim an established stable ordering. |
+| Suggested explanations invoked regularization and adaptation-induced variance. | Those claims are removed. The available records do not isolate those mechanisms or a benefit under smaller validation sets. |
 
-Each principal binary run uses 1,000 updates and 64,000 gradient-sample exposures. OHEM records 192,000 additional candidate-example forwards. Mean recorded times range from 8.31 to 9.01 seconds. The trainer's timer covers training and periodic validation, ending before final test evaluation; feature extraction is also excluded. Captions now say training-loop time instead of total whole-run time. Zero extra candidate forwards does not mean zero model computation.
+The new classwise Tier-2 AUPRC table reports mean paired differences, sample SDs, unadjusted paired-t intervals, and exact two-sided signed-rank tests. None of those exact tests is below 0.05. Five nonzero pairs cannot yield a two-sided exact signed-rank p-value below 0.0625. Some unadjusted t intervals exclude zero, so the paper states the inferential assumptions instead of treating either procedure as an unconditional verdict.
 
-## Resolved and remaining reproducibility issues
+The frozen-backbone table now includes sample SDs. Its Strict final AUPRC is 0.729 ± 0.021 and its validation-selected AUPRC is 0.763 ± 0.016. Both are conditional on this target, protocol, split, and five seeds.
 
-The earlier claim that REAL results were absent has been removed. Means, dispersion, and paired statistics can now be recomputed from the supplied records.
+## Reproducibility limitations
 
-The source revision recorded in the result metadata, `2f3af6b301c2d10cc616fc2c5fa749038f821c3e`, is available in Git. Its benchmark calls `build_confusion_tree` without a linkage override, and the default Ward implementation clusters row-normalized confusion vectors in Euclidean space. This resolves the algorithm choice at the recorded source level. The absent validation confusion matrix still prevents reconstruction of the exact benchmark hierarchy. A recorded revision does not independently establish that the working tree was unchanged during execution.
+The historical manifest has 118 source entries: 115 match, the confusion matrix and its sidecar are missing, and `paper_metadata.yaml` differs. That metadata file had already changed in `9c867c0` through an author-email update. This review also replaces its unsupported old abstract and copies the author names already present in the manuscript; no email address is invented for the second author. The historical manifest is preserved as an export record.
 
-All 120 selected campaign sidecars retain the orchestration default of 100 steps; many also retain seed 42 for records with other seeds. Individual records and histories instead show the five seeds and 1,000 or 2,000 updates. The discrepancy is recorded in the verification JSON and disclosed in the limitations. The sidecars alone are insufficient as a per-run configuration audit. No raw metadata were rewritten.
+The exported Ward dendrogram is omitted from the revised PDF because its source matrix cannot be checked. The saved numerical hierarchy comparison remains reported, with the topology confound disclosed. A historical figure is not treated as proof of the missing source data.
 
-The files do not independently establish when the 12 contrasts were specified, so the paper no longer calls them prespecified. Hierarchy, mechanism, and sensitivity analyses remain exploratory. The largest observed sensitivity mean is a test outcome after validation-based checkpoint selection; choosing hyperparameters from those test results requires a fresh evaluation before claiming a final estimate.
+Fine-tuning records identify `9c867c0`, which lacks the Tier-2 training module. The notebook supports injecting an embedded module into an older checkout. Frozen records identify `6911b5f`; neither campaign stores an executed-module hash or working-tree diff. The saved revision therefore cannot fully authenticate the training source. Pilot per-run outcomes are absent from the committed Tier-2 campaign files. cuDNN benchmarking is enabled, so seeds do not ensure bitwise reproducibility.
 
-The short Tier-2 and leaf-expansion checks do not meet the main benchmark's five-seed replication level. Author placeholders remain because replacement information was not supplied.
+The paper's seed-based intervals condition on one fixed split. They do not measure uncertainty over repeated splits or over a population of target classes. No new training or missing-data reconstruction was performed.
 
-## Validation and generated artifacts
+## Artifact maintenance
 
-The analysis checks campaign/individual metric agreement, history endpoints, update counts, paired Student-t intervals, Holm values, and sensitivity means and sample SDs. Displayed equations, existing labels, citation keys, and primary table values are checked against the manuscript before this update. The revised LaTeX compiles; the final log contains no unresolved references or overflowing boxes.
+The source and PDF are revised together. `paper_metadata.yaml` now agrees with the manuscript's abstract and author names. Raw results, the historical manifest, and the earlier verification JSON are unchanged.
 
-New tables and editorial captions are manuscript files. Running Notebook 05 may overwrite tables controlled by its unchanged generator. The historical artifact manifest is preserved; `paper/result_verification.json` records the evidence used for this update.
+The rendered running header says “Working manuscript”; the template's “Under Review” label is not retained as an unverified submission-status claim.
+
+The existing Tier-2 exporters were checked before the editorial table changes. The frozen exporter still produces means without SDs, and the pooled exporter uses the older caption. Their output would overwrite these editorial improvements; the comments in the revised tables identify that boundary. The classwise table is a publication reanalysis with its unrounded inputs and calculations retained in the new verification JSON. No training or exporter behavior is changed by this paper-only revision.
+
+## Validation
+
+The selected publication, provenance, Tier-2, and metadata checks passed: 28 tests, with two numerical-precision warnings from synthetic constant-difference fixtures. The revised LaTeX builds with BibTeX; the final log has no undefined references or overflowing boxes. The frozen and classwise tables were visually inspected in the rendered PDF. Text inspection found no suspicious invisible Unicode; the deterministic cleanup pass made no changes.
+
+## Reinforcement-learning terminology
+
+A subsequent terminology clarification attributes the RL framing to GiantHunter Sections 2.1–2.2 and describes this implementation as adaptive, non-stationary hierarchical bandit-inspired sampling. Binary loss feedback and exponential smoothing are tied to the original Equations (2) and (3); the multiclass reward is identified as an extension. The manuscript distinguishes immediate difficulty estimates from a learned long-term return, and the class hierarchy from simulated future training trajectories. Bandit methods provide a connection to RL, without establishing a formal stationary-bandit or Markov-decision-process formulation for this implementation.
+
+The abstract and conclusion state the limited scope, the metadata abstract is synchronized, and the unqualified RL keyword is replaced with Adaptive Sampling. Supervised classifier fine-tuning in Tier 2 is distinguished from learning a sampler policy that maximizes future training benefit. This clarification changes terminology and interpretation, with the numerical results, equations, and experimental records preserved.
+
+Follow-up validation: the metadata loader test passed, LaTeX/BibTeX compiled without undefined references or overflowing boxes, and direct comparisons confirmed that the Results section, displayed equations, existing labels, tables, and experimental records were preserved.
+
+## Submission version
+
+The submission now uses the unmodified public PRIMEarxiv style: single column, 10-point Times body text and the style's original geometry and spacing. The style was obtained from a public mirror because a direct Overleaf package download was unavailable. Recompiling the example source shown on the suggested Overleaf page reproduced the official PDF's three pages and whitespace-normalized text; inspected font families and paragraph coordinates matched. The style source and hash are recorded in `paper/submission_verification.json`.
+
+`paper/main.pdf` has seven content pages followed by one reference-only page, without appendices. The prior manuscript is retained as `paper/full_report.tex` and `paper/full_report.pdf`, using the preserved local style under the name `PRIMEarxiv-report.sty`. Its source differs only in that package name.
+
+Four new tables retain every principal sampler, all three binary retention settings, all multiclass composition controls, all three fine-tuning targets, the frozen apple comparison, the full mechanism factorial, the Ward comparison, and all four checkpoint/threshold protocols. AUPRC is the Tier-2 table metric; F1 remains in the Tier-1 binary, ablation, and evaluation-protocol tables. Multiclass reporting retains Top-1 and worst-ten-class recall. FPR@95, Macro-F1, separate statistical tables, and secondary diagnostics remain in the complete report. Sensitivity and cost findings remain in the article, with sensitivity and method figures. Inferential caveats and adverse results remain explicit.
+
+Validation checked 90 metric cells against the original verified tables, including the exact fraction-to-percentage conversion for ablation F1. All four displayed equations are preserved. The original tables, raw records, and earlier numerical verification files are unchanged. Both manuscript versions compile without undefined references or overflowing boxes. The submission pages were visually inspected; metadata and manuscript-syntax checks passed (two tests). The abstract and keywords in `paper_metadata.yaml` match the short article. Existing exporters do not generate the four new editorial tables.
